@@ -67,9 +67,14 @@ def normalize(raw):
             require(path.is_file() and path.suffix.lower() in (".mp4",".mov",".webm"), "YouTube: local video file required")
     return raw
 
+DESTINATION = {"telegram":"TELEGRAM_CHAT_ID", "vk":"VK_GROUP_ID", "instagram":"INSTAGRAM_ACCOUNT_ID", "youtube":"YOUTUBE_CHANNEL_ID", "max":"MAX_CHAT_ID"}
+
+def destinations(job):
+    return {t:os.environ.get(DESTINATION[t],"") for t in job["targets"]}
+
 def digest(job):
     """Bind the confirmation to the exact text, targets, and local video bytes."""
-    h = hashlib.sha256(json.dumps(job, sort_keys=True, ensure_ascii=False, separators=(",",":")).encode())
+    h = hashlib.sha256(json.dumps({"job":job,"destinations":destinations(job)}, sort_keys=True, ensure_ascii=False, separators=(",",":")).encode())
     video = job["targets"].get("youtube",{}).get("video_file")
     if video:
         with open(video, "rb") as source:
@@ -129,6 +134,7 @@ def publish(target, post, config, key):
     if target == "instagram":
         api = "https://graph.instagram.com/"+config["INSTAGRAM_API_VERSION"]+"/"
         account = config["INSTAGRAM_ACCOUNT_ID"]
+        require(account.isdecimal() and re.fullmatch(r"v\d+\.\d+",config["INSTAGRAM_API_VERSION"]), "Invalid Instagram destination or API version")
         headers = {"Authorization":"Bearer "+config["INSTAGRAM_ACCESS_TOKEN"]}
         body={"caption":text}
         if post.get("video_url"):
@@ -202,7 +208,7 @@ def main():
         result=execute(job,args.target,args.confirm,args.ledger)
         print(json.dumps(result,ensure_ascii=False))
     else:
-        print(json.dumps({"mode":"preview only","job":job,"approval_digest":digest(job),
+        print(json.dumps({"mode":"preview only","job":job,"destinations":destinations(job),"approval_digest":digest(job),
             "configuration":{t: [k for k in REQUIRED[t] if not os.environ.get(k)] for t in job["targets"]}},ensure_ascii=False,indent=2))
 
 if __name__=="__main__":
