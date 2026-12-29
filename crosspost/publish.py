@@ -200,7 +200,7 @@ def main():
     parser.add_argument("job",type=Path)
     parser.add_argument("--target",choices=TARGETS)
     parser.add_argument("--confirm",help="Exact SHA256 from reviewed preview; triggers one publication only")
-    parser.add_argument("--ledger",type=Path,default=Path(".crosspost-ledger"))
+    parser.add_argument("--ledger",type=Path,default=Path.home()/".zangar-crosspost-ledger")
     args=parser.parse_args()
     job=normalize(json.loads(args.job.read_text(encoding="utf-8")))
     if args.confirm:
