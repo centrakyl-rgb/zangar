@@ -1,0 +1,18 @@
+{
+  "id": "example-not-for-publication",
+  "targets": {
+    "telegram": {
+      "text": "Тестовый черновик. Не публиковать."
+    },
+    "vk": {
+      "text": "Тестовый черновик. Не публиковать."
+    },
+    "instagram": {
+      "text": "Тестовый черновик.",
+      "photo_url": "https://example.com/placeholder.jpg"
+    },
+    "max": {
+      "text": "Тестовый черновик. Не публиковать."
+    }
+  }
+}
